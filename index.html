@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پیش‌بینی دیابت بر اساس قوانین</title>
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background-color: #f9f9f9;
+            padding: 20px;
+            direction: rtl;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .positive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .negative {
+            background-color: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>پیش‌بینی دیابت بر اساس قوانین</h1>
+        <label for="glucose">سطح گلوکز (Glucose):</label>
+        <input type="number" id="glucose" step="0.1" placeholder="مثال: 120">
+
+        <label for="bmi">شاخص توده بدنی (BMI):</label>
+        <input type="number" id="bmi" step="0.1" placeholder="مثال: 28.5">
+
+        <label for="dpf">تابع سابقه دیابت (DiabetesPedigreeFunction):</label>
+        <input type="number" id="dpf" step="0.001" placeholder="مثال: 0.5">
+
+        <label for="age">سن (Age):</label>
+        <input type="number" id="age" step="1" placeholder="مثال: 35">
+
+        <button onclick="predict()">پیش‌بینی</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function predict() {
+            // دریافت مقادیر ورودی
+            const Glucose = parseFloat(document.getElementById('glucose').value);
+            const BMI = parseFloat(document.getElementById('bmi').value);
+            const DiabetesPedigreeFunction = parseFloat(document.getElementById('dpf').value);
+            const Age = parseFloat(document.getElementById('age').value);
+
+            // اعتبارسنجی ورودی‌ها
+            if (isNaN(Glucose) || isNaN(BMI) || isNaN(DiabetesPedigreeFunction) || isNaN(Age)) {
+                alert("لطفاً همه مقادیر را به درستی وارد کنید.");
+                return;
+            }
+
+            let result = 0; // Default
+
+            // Rules for 1
+            if (
+                (Glucose > 101 && Glucose <= 154 && BMI > 43.3 && Age > 29) ||
+                (Glucose > 154) ||
+                (Glucose > 101 && BMI > 26.7 && DiabetesPedigreeFunction > 0.464 && Age > 29)
+            ) {
+                result = 1;
+            }
+
+            // در غیر این صورت، قوانین 0 به صورت پیش‌فرض اعمال می‌شوند (default = 0)
+            // ولی برای روشنایی، می‌توانیم منطق را معکوس کنیم، اما به دلیل تداخل قوانین
+            // بهتر است فقط قوانین 1 را چک کنیم و در غیر این صورت 0 برگردانیم.
+
+            const resultDiv = document.getElementById('result');
+            if (result === 1) {
+                resultDiv.className = 'positive';
+                resultDiv.innerText = "نتیجه: 1 (احتمال دیابت بالا)";
+            } else {
+                resultDiv.className = 'negative';
+                resultDiv.innerText = "نتیجه: 0 (احتمال دیابت پایین)";
+            }
+        }
+    </script>
+</body>
+</html>
